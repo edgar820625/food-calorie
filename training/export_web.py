@@ -91,6 +91,11 @@ def main() -> None:
     ap.add_argument("--alpha", type=float, default=0.6, help="查詢端圖文融合權重")
     # 依 Nutrition5k 評估(train 選擇):全食譜檢索 + k=10 優於「先選類別 + k=3」(test MAE 86 vs 119)
     ap.add_argument("--top-k", type=int, default=10, help="平均幾道最相似的食譜")
+    # 「可能不在資料庫」門檻,依 training/eval_multilingual.py(results/multilingual_eval.json):
+    #   圖片:Food-101 test 第 5 百分位(瀏覽器 q8 模型),Nutrition5k 餐盤有 77.7% 低於此值
+    #   英文文字:in-scope / out-of-scope 中位數(0.82 / 0.66)的中點,避免同義改寫被誤判
+    ap.add_argument("--ood-image-thr", type=float, default=0.4194)
+    ap.add_argument("--ood-text-thr", type=float, default=0.74)
     ap.add_argument("--include-steps", action="store_true",
                     help="匯出做法全文。公開網站前請先確認 RecipeNLG 授權是否允許再散布")
     args = ap.parse_args()
@@ -120,6 +125,7 @@ def main() -> None:
         "alpha": args.alpha, "w_img": args.w_img, "temperature": 100.0,
         "top_k": args.top_k,          # 熱量平均用的食譜數(預設不限類別)
         "top_classes": 3,             # 顯示幾個辨識候選
+        "ood": {"image_threshold": args.ood_image_thr, "text_threshold": args.ood_text_thr},
         "classes": [{"id": c, "en": en_name(c), "zh": ZH_NAMES[c][0], "aliases": ZH_NAMES[c]} for c in CLASSES],
         "files": files,
         "recipes": {"count": len(recipes), "has_vectors": "recipe_text" in files,

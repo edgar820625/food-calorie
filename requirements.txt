@@ -10,3 +10,7 @@ timm>=0.9  # MobileCLIP 需要
 tqdm>=4.66
 gradio>=4.30
 pytest>=8.0
+pyarrow>=15.0      # 讀 Hugging Face 版 Food-101(parquet)
+onnxruntime>=1.18  # 瀏覽器模型一致性檢查、q8 圖片門檻
+tokenizers>=0.19   # 多語文字編碼器評估(retrieval/multilingual.py)
+safetensors>=0.4

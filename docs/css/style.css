@@ -8,6 +8,9 @@
   --accent-soft: #fbe9dd;
   --accent-text: #ffffff;
   --bar: #e3a37b;
+  --warn-bg: #fff6dc;
+  --warn-border: #e9c46a;
+  --warn-text: #8a5a00;
   --radius: 12px;
   color-scheme: light;
 }
@@ -22,12 +25,16 @@
     --accent-soft: #3d2a1f;
     --accent-text: #1b1816;
     --bar: #a8603a;
+    --warn-bg: #3a2f14;
+    --warn-border: #8a6d22;
+    --warn-text: #f2c661;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
   --bg: #1b1816; --card: #252120; --text: #f0e9e2; --muted: #b3a79b; --border: #3a3431;
-  --accent: #f08a4b; --accent-soft: #3d2a1f; --accent-text: #1b1816; --bar: #a8603a; color-scheme: dark;
+  --accent: #f08a4b; --accent-soft: #3d2a1f; --accent-text: #1b1816; --bar: #a8603a;
+  --warn-bg: #3a2f14; --warn-border: #8a6d22; --warn-text: #f2c661; color-scheme: dark;
 }
 
 * { box-sizing: border-box; }
@@ -75,6 +82,15 @@ button:disabled { opacity: .55; cursor: progress; }
 .advanced { flex-basis: 100%; font-size: .9rem; color: var(--muted); }
 .advanced label { display: flex; gap: 10px; align-items: center; margin-top: 6px; }
 .status { flex-basis: 100%; min-height: 1.4em; }
+
+/* 提醒:找不到菜 / 可能不在資料庫 */
+.notice h2 { margin-bottom: .4rem; }
+.notice p { margin: .3rem 0; }
+.notice.warn {
+  border: 1px solid var(--warn-border); background: var(--warn-bg); color: var(--text);
+  border-radius: var(--radius); padding: 12px 16px; margin-bottom: 16px;
+}
+.notice.warn strong { color: var(--warn-text); }
 
 /* 候選 */
 .candidates { display: flex; flex-wrap: wrap; gap: 8px; }

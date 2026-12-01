@@ -96,6 +96,24 @@ export function translateZh(query, aliasTable) {
 
 export const hasCJK = (s) => /[㐀-鿿]/.test(s);
 
+// 去掉中文字與標點(全形、半形),保留英文(字典翻譯出的菜名)
+export const stripCJK = (s) =>
+  s.replace(/[　-〿㐀-鿿＀-￯,.!?;:]+/g, " ").split(/\s+/).filter(Boolean).join(" ");
+
+// 判斷查詢是否可能不在資料庫(門檻由 training/eval_multilingual.py 估計,寫在 meta.ood)
+//   text:  "none" | "known" | "unknown"(字典翻不完的中文,或英文分數低於門檻)
+//   image: 圖片單獨查詢的 top-1 類別分數(沒有照片時為 null)
+// 有可信的文字時以文字為準;否則看圖片。回傳 { warn, reason }
+export function assessScope({ text, imageScore }, ood) {
+  if (text === "known") return { warn: false, reason: null };
+  if (imageScore !== null && imageScore !== undefined) {
+    if (imageScore < ood.image_threshold) return { warn: true, reason: "image" };
+    return { warn: false, reason: null };
+  }
+  if (text === "unknown") return { warn: true, reason: "text" };
+  return { warn: false, reason: null };
+}
+
 // top-k 每 100 g 的加權平均與範圍(對應 nutrition.per100g.aggregate_topk)
 export function aggregateTopk(values, weights) {
   if (!values.length) throw new Error("values must not be empty");

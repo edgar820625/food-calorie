@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-01T02:02:04+00:00",
+ "generated_at": "2026-12-01T04:22:21+00:00",
  "model": {
   "id": "Xenova/clip-vit-base-patch32",
   "dtype": {
@@ -13,6 +13,10 @@
  "temperature": 100.0,
  "top_k": 10,
  "top_classes": 3,
+ "ood": {
+  "image_threshold": 0.4194,
+  "text_threshold": 0.74
+ },
  "classes": [
   {
    "id": "apple_pie",

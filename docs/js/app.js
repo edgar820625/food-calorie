@@ -1,6 +1,6 @@
 import {
-  aggregateTopk, buildAliasTable, dequantizeRows, fuseQuery, hasCJK, intakeKcal,
-  portionOptions, scoreItems, scoreRecipes, softmax, topk, translateZh,
+  aggregateTopk, assessScope, buildAliasTable, dequantizeRows, fuseQuery, hasCJK, intakeKcal, l2normalize,
+  portionOptions, scoreItems, scoreRecipes, softmax, stripCJK, topk, translateZh,
 } from "./core.js";
 
 const SHOWN_RECIPES = 3;   // 食譜分頁只列前幾道;熱量平均用 meta.top_k 道
@@ -79,36 +79,60 @@ async function runQuery(ev) {
   const raw = $("text").value.trim();
   if (!state.photo && !raw) { setStatus("請選擇照片或輸入菜名。"); return; }
   $("submit").disabled = true;
+  const nClass = data.meta.classes.length, w = data.meta.w_img;
+  const topScore = (v) => Math.max(...scoreItems(l2normalize(v), data.classText, data.classImg, w, nClass));
   try {
     const cfg = data.meta.model;
-    let img = null, txt = null, note = "";
+    const ood = data.meta.ood ?? { image_threshold: -Infinity, text_threshold: -Infinity };
+    let img = null, txt = null, note = "", textStatus = "none";
+
+    // 1. 文字:先用字典翻譯中文菜名。翻不完的中文是雜訊(CLIP 文字模型只懂英文),不送進模型
+    let translated = null;
+    if (raw) {
+      translated = translateZh(raw, data.aliases);
+      // 有翻到菜名時,剩下的中文多半是贅字(「我吃了一盤…」「好吃的…」),直接去掉
+      if (translated !== raw && hasCJK(translated)) translated = stripCJK(translated);
+      if (hasCJK(translated)) {
+        textStatus = "unknown";
+        if (!state.photo) {
+          showNoMatch(raw);
+          return;
+        }
+        note = `「${raw}」不在目前的菜名字典中,已忽略文字、只用照片辨識。`;
+        translated = null;
+      } else if (translated !== raw) {
+        note = `已將查詢翻譯為:「${translated}」`;
+      }
+    }
+
     setStatus("載入模型程式…");
     const { encodeImage, encodeText } = await model();
     if (state.photo) {
       setStatus("載入圖片模型…");
       img = await encodeImage(cfg, state.photo, setStatus);
     }
-    if (raw) {
-      const translated = translateZh(raw, data.aliases);
-      if (hasCJK(translated)) {
-        note = "模型只懂英文;中文只認得字典內的菜名,其餘中文字詞可能被忽略。";
-      } else if (translated !== raw) {
-        note = `已將查詢翻譯為:「${translated}」`;
-      }
+    if (translated) {
       setStatus("載入文字模型…");
       txt = await encodeText(cfg, `a photo of ${translated}, a type of food.`, setStatus);
+      textStatus = topScore(txt) >= ood.text_threshold ? "known" : "unknown";
     }
+
+    // 2. 是否可能不在資料庫:有可信的文字以文字為準,否則看照片單獨的分數
+    state.scope = assessScope({ text: textStatus, imageScore: img ? topScore(img) : null }, ood);
+
     setStatus("比對中…");
     const alpha = Number($("alpha").value);
     state.q = fuseQuery(img, txt, alpha);
-    state.classScores = scoreItems(state.q, data.classText, data.classImg, data.meta.w_img, data.meta.classes.length);
+    state.classScores = scoreItems(state.q, data.classText, data.classImg, w, nClass);
     const probs = softmax(state.classScores, data.meta.temperature);
     state.candidates = topk(state.classScores, data.meta.top_classes ?? 3).map((c) => ({ ...c, prob: probs[c.index] }));
     state.recipeScores = data.recipes.length
       ? scoreRecipes(state.q, data.recipeText, data.classImg, data.recipeClass, data.meta.w_img) : null;
     $("query-note").textContent = note;
     setStatus("");
+    $("no-match").hidden = true;
     $("results").hidden = false;
+    renderScopeWarning();
     selectCandidate(-1);
   } catch (err) {
     console.error(err);
@@ -116,6 +140,29 @@ async function runQuery(ev) {
   } finally {
     $("submit").disabled = false;
   }
+}
+
+// 純文字查詢、但菜名不在字典:不給可能錯誤的數字,直接說明
+function showNoMatch(raw) {
+  $("results").hidden = true;
+  setStatus("");
+  $("no-match").hidden = false;
+  $("no-match").replaceChildren(
+    h("h2", {}, "找不到這道菜"),
+    h("p", {}, `目前的資料庫沒有「${raw}」。系統只收錄 Food-101 的 101 種菜色(以西式與部分亞洲菜為主),多數中式與台式菜尚未收錄。`),
+    h("p", { class: "hint" }, "可以試試:上傳照片、改用英文描述(例如 beef noodle soup),或輸入相近的已收錄菜名(例如 炒飯、拉麵、水餃)。"),
+  );
+}
+
+function renderScopeWarning() {
+  const box = $("scope-warning");
+  const s = state.scope;
+  box.hidden = !s?.warn;
+  if (!s?.warn) return;
+  const msg = s.reason === "image"
+    ? "這張照片和資料庫中的菜色都不太像,可能是尚未收錄的菜(例如多數中式、台式菜或自助餐混合餐盤)。下方熱量僅供參考,誤差可能很大。"
+    : "這個描述和資料庫中的菜色都不太像,可能是尚未收錄的菜。下方熱量僅供參考,誤差可能很大。";
+  box.replaceChildren(h("strong", {}, "可能不在資料庫中"), h("p", {}, msg));
 }
 
 function renderCandidates() {
