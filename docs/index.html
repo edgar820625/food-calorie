@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>食物熱量查詢</title>
+  <meta name="description" content="上傳菜色照片或輸入菜名,用 CLIP 找出相似食譜並估算每 100 g 熱量。模型在你的瀏覽器中執行,照片不會上傳。">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <h1>食物熱量查詢</h1>
+    <p class="sub">拍照或輸入菜名,估算每 100 g 熱量與食譜組成。模型在你的瀏覽器中執行,照片不會上傳到任何伺服器。</p>
+  </header>
+
+  <main class="layout">
+    <section class="main-col">
+      <!-- 1. 查詢列 -->
+      <!-- onsubmit 先擋掉預設送出:即使 JS 尚未載入或載入失敗,按查詢也不會讓整頁重新整理 -->
+      <form id="query-form" class="card query" onsubmit="event.preventDefault()">
+        <label class="photo-btn">
+          <input id="photo" type="file" accept="image/*" capture="environment" hidden>
+          <span id="photo-label">📷 選擇照片</span>
+        </label>
+        <img id="preview" alt="" hidden>
+        <button type="button" id="clear-photo" class="link-btn" hidden>移除照片</button>
+        <input id="text" type="text" placeholder="菜名或描述,例如:炒飯、chicken curry" autocomplete="off">
+        <button id="submit" type="submit" class="primary">查詢</button>
+        <details class="advanced">
+          <summary>進階設定</summary>
+          <label>圖片權重 α <output id="alpha-out">0.6</output>
+            <input id="alpha" type="range" min="0" max="1" step="0.05" value="0.6">
+          </label>
+          <p class="hint">圖文都有時,查詢向量 = α·圖片 + (1−α)·文字。</p>
+        </details>
+        <p id="status" class="status" role="status" aria-live="polite"></p>
+      </form>
+
+      <div id="results" hidden>
+        <!-- 2. 辨識候選 -->
+        <section class="card">
+          <h2>辨識結果</h2>
+          <div id="candidates" class="candidates" role="radiogroup" aria-label="辨識候選"></div>
+          <p id="query-note" class="hint"></p>
+        </section>
+
+        <!-- 3. 每 100 g -->
+        <section class="card" id="nutrition"></section>
+
+        <!-- 4. 我吃了多少 -->
+        <section class="card" id="intake" hidden>
+          <h2>我吃了多少?</h2>
+          <div class="intake-row">
+            <input id="grams" type="number" min="0" step="10" value="100" inputmode="decimal" aria-label="公克數">
+            <span>公克</span>
+          </div>
+          <div id="portions" class="chips"></div>
+          <p id="intake-total" class="intake-total"></p>
+        </section>
+
+        <!-- 5. 食譜 -->
+        <section class="card" id="recipes" hidden>
+          <h2>相似食譜</h2>
+          <div id="recipe-tabs" class="tabs" role="tablist"></div>
+          <div id="recipe-body"></div>
+        </section>
+      </div>
+    </section>
+
+    <aside class="side-col">
+      <section class="card">
+        <h2>計算方式</h2>
+        <ul class="method">
+          <li><b>辨識</b>:CLIP 把照片與文字轉成向量,和 Food-101 的 101 種菜色比對相似度。</li>
+          <li><b>每 100 g 熱量</b>= 食譜總熱量 ÷ 成品總重 × 100。食材熱量來自 USDA FoodData Central。</li>
+          <li><b>平均與範圍</b>:預設「綜合」,取最相似的 10 道食譜(不限類別)依相似度加權平均;範圍為這些食譜的最小到最大。點選辨識結果可只看該類別的食譜。</li>
+          <li><b>總熱量</b>= 每 100 g 熱量 × 你輸入的公克數 ÷ 100。</li>
+          <li>照片看不出份量,所以份量由你輸入。</li>
+        </ul>
+      </section>
+      <section class="card">
+        <h2>已知限制</h2>
+        <ul class="method">
+          <li>找到的食譜不等於你實際吃的料理,做法不同熱量可能差很多。</li>
+          <li>鈉與糖多來自調味,照片看不出來。</li>
+          <li>自助餐式的混合餐盤(蔬菜多)估計值常偏高:在 Nutrition5k 實測中平均每 100 g 高估約 35–50 kcal。</li>
+          <li>目前只認得 101 種西式與亞洲菜色,多數台灣菜不在其中。</li>
+          <li>中文查詢只認得字典內的菜名。</li>
+        </ul>
+      </section>
+    </aside>
+  </main>
+
+  <footer class="site-footer">
+    <p>數值為估算,僅供一般飲食參考,不能取代醫師或營養師建議。</p>
+    <p class="credits">
+      本網站為課程期末專題,僅供教育用途。資料來源:
+      食譜 <a href="https://recipenlg.cs.put.poznan.pl/" target="_blank" rel="noopener noreferrer">RecipeNLG</a>(Bień et al., 2020;限非商業研究與教育用途)、
+      營養成分 <a href="https://fdc.nal.usda.gov/" target="_blank" rel="noopener noreferrer">USDA FoodData Central</a> SR Legacy、
+      烹煮產率 USDA Table of Cooking Yields for Meat and Poultry (2012)、
+      菜色類別 Food-101(Bossard et al., 2014)、
+      模型 OpenAI CLIP ViT-B/32(<a href="https://huggingface.co/Xenova/clip-vit-base-patch32" target="_blank" rel="noopener noreferrer">Xenova/clip-vit-base-patch32</a>)。
+    </p>
+  </footer>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

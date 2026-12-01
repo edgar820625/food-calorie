@@ -1,0 +1,916 @@
+{
+ "generated_at": "2026-12-01T02:02:04+00:00",
+ "model": {
+  "id": "Xenova/clip-vit-base-patch32",
+  "dtype": {
+   "vision": "q8",
+   "text": "q4"
+  },
+  "dim": 512
+ },
+ "alpha": 0.6,
+ "w_img": 0.25,
+ "temperature": 100.0,
+ "top_k": 10,
+ "top_classes": 3,
+ "classes": [
+  {
+   "id": "apple_pie",
+   "en": "apple pie",
+   "zh": "蘋果派",
+   "aliases": [
+    "蘋果派"
+   ]
+  },
+  {
+   "id": "baby_back_ribs",
+   "en": "baby back ribs",
+   "zh": "豬肋排",
+   "aliases": [
+    "豬肋排",
+    "烤豬肋排"
+   ]
+  },
+  {
+   "id": "baklava",
+   "en": "baklava",
+   "zh": "果仁蜜餅",
+   "aliases": [
+    "果仁蜜餅",
+    "巴克拉瓦"
+   ]
+  },
+  {
+   "id": "beef_carpaccio",
+   "en": "beef carpaccio",
+   "zh": "生牛肉薄片",
+   "aliases": [
+    "生牛肉薄片"
+   ]
+  },
+  {
+   "id": "beef_tartare",
+   "en": "beef tartare",
+   "zh": "韃靼牛肉",
+   "aliases": [
+    "韃靼牛肉",
+    "生牛肉塔塔"
+   ]
+  },
+  {
+   "id": "beet_salad",
+   "en": "beet salad",
+   "zh": "甜菜沙拉",
+   "aliases": [
+    "甜菜沙拉",
+    "甜菜根沙拉"
+   ]
+  },
+  {
+   "id": "beignets",
+   "en": "beignets",
+   "zh": "貝涅餅",
+   "aliases": [
+    "貝涅餅",
+    "法式炸甜甜圈"
+   ]
+  },
+  {
+   "id": "bibimbap",
+   "en": "bibimbap",
+   "zh": "韓式拌飯",
+   "aliases": [
+    "韓式拌飯",
+    "石鍋拌飯"
+   ]
+  },
+  {
+   "id": "bread_pudding",
+   "en": "bread pudding",
+   "zh": "麵包布丁",
+   "aliases": [
+    "麵包布丁"
+   ]
+  },
+  {
+   "id": "breakfast_burrito",
+   "en": "breakfast burrito",
+   "zh": "早餐捲餅",
+   "aliases": [
+    "早餐捲餅"
+   ]
+  },
+  {
+   "id": "bruschetta",
+   "en": "bruschetta",
+   "zh": "義式烤麵包片",
+   "aliases": [
+    "義式烤麵包片",
+    "普切塔"
+   ]
+  },
+  {
+   "id": "caesar_salad",
+   "en": "caesar salad",
+   "zh": "凱薩沙拉",
+   "aliases": [
+    "凱薩沙拉"
+   ]
+  },
+  {
+   "id": "cannoli",
+   "en": "cannoli",
+   "zh": "西西里奶酪捲",
+   "aliases": [
+    "西西里奶酪捲",
+    "卡諾里"
+   ]
+  },
+  {
+   "id": "caprese_salad",
+   "en": "caprese salad",
+   "zh": "卡布里沙拉",
+   "aliases": [
+    "卡布里沙拉",
+    "番茄莫札瑞拉沙拉"
+   ]
+  },
+  {
+   "id": "carrot_cake",
+   "en": "carrot cake",
+   "zh": "胡蘿蔔蛋糕",
+   "aliases": [
+    "胡蘿蔔蛋糕",
+    "紅蘿蔔蛋糕"
+   ]
+  },
+  {
+   "id": "ceviche",
+   "en": "ceviche",
+   "zh": "檸汁醃生魚",
+   "aliases": [
+    "檸汁醃生魚",
+    "秘魯醃生魚"
+   ]
+  },
+  {
+   "id": "cheese_plate",
+   "en": "cheese plate",
+   "zh": "起司拼盤",
+   "aliases": [
+    "起司拼盤",
+    "乳酪拼盤"
+   ]
+  },
+  {
+   "id": "cheesecake",
+   "en": "cheesecake",
+   "zh": "起司蛋糕",
+   "aliases": [
+    "起司蛋糕",
+    "乳酪蛋糕"
+   ]
+  },
+  {
+   "id": "chicken_curry",
+   "en": "chicken curry",
+   "zh": "咖哩雞",
+   "aliases": [
+    "咖哩雞"
+   ]
+  },
+  {
+   "id": "chicken_quesadilla",
+   "en": "chicken quesadilla",
+   "zh": "雞肉起司薄餅",
+   "aliases": [
+    "雞肉起司薄餅",
+    "雞肉墨西哥餡餅"
+   ]
+  },
+  {
+   "id": "chicken_wings",
+   "en": "chicken wings",
+   "zh": "雞翅",
+   "aliases": [
+    "雞翅",
+    "炸雞翅",
+    "烤雞翅"
+   ]
+  },
+  {
+   "id": "chocolate_cake",
+   "en": "chocolate cake",
+   "zh": "巧克力蛋糕",
+   "aliases": [
+    "巧克力蛋糕"
+   ]
+  },
+  {
+   "id": "chocolate_mousse",
+   "en": "chocolate mousse",
+   "zh": "巧克力慕斯",
+   "aliases": [
+    "巧克力慕斯"
+   ]
+  },
+  {
+   "id": "churros",
+   "en": "churros",
+   "zh": "吉拿棒",
+   "aliases": [
+    "吉拿棒"
+   ]
+  },
+  {
+   "id": "clam_chowder",
+   "en": "clam chowder",
+   "zh": "蛤蜊巧達濃湯",
+   "aliases": [
+    "蛤蜊巧達濃湯",
+    "蛤蜊濃湯"
+   ]
+  },
+  {
+   "id": "club_sandwich",
+   "en": "club sandwich",
+   "zh": "總匯三明治",
+   "aliases": [
+    "總匯三明治"
+   ]
+  },
+  {
+   "id": "crab_cakes",
+   "en": "crab cakes",
+   "zh": "蟹肉餅",
+   "aliases": [
+    "蟹肉餅"
+   ]
+  },
+  {
+   "id": "creme_brulee",
+   "en": "creme brulee",
+   "zh": "烤布蕾",
+   "aliases": [
+    "烤布蕾"
+   ]
+  },
+  {
+   "id": "croque_madame",
+   "en": "croque madame",
+   "zh": "法式火腿起司蛋三明治",
+   "aliases": [
+    "法式火腿起司蛋三明治",
+    "庫克太太三明治"
+   ]
+  },
+  {
+   "id": "cup_cakes",
+   "en": "cup cakes",
+   "zh": "杯子蛋糕",
+   "aliases": [
+    "杯子蛋糕"
+   ]
+  },
+  {
+   "id": "deviled_eggs",
+   "en": "deviled eggs",
+   "zh": "魔鬼蛋",
+   "aliases": [
+    "魔鬼蛋"
+   ]
+  },
+  {
+   "id": "donuts",
+   "en": "donuts",
+   "zh": "甜甜圈",
+   "aliases": [
+    "甜甜圈"
+   ]
+  },
+  {
+   "id": "dumplings",
+   "en": "dumplings",
+   "zh": "水餃",
+   "aliases": [
+    "水餃",
+    "餃子"
+   ]
+  },
+  {
+   "id": "edamame",
+   "en": "edamame",
+   "zh": "毛豆",
+   "aliases": [
+    "毛豆"
+   ]
+  },
+  {
+   "id": "eggs_benedict",
+   "en": "eggs benedict",
+   "zh": "班尼迪克蛋",
+   "aliases": [
+    "班尼迪克蛋"
+   ]
+  },
+  {
+   "id": "escargots",
+   "en": "escargots",
+   "zh": "法式焗蝸牛",
+   "aliases": [
+    "法式焗蝸牛",
+    "蝸牛"
+   ]
+  },
+  {
+   "id": "falafel",
+   "en": "falafel",
+   "zh": "炸鷹嘴豆餅",
+   "aliases": [
+    "炸鷹嘴豆餅",
+    "法拉費"
+   ]
+  },
+  {
+   "id": "filet_mignon",
+   "en": "filet mignon",
+   "zh": "菲力牛排",
+   "aliases": [
+    "菲力牛排"
+   ]
+  },
+  {
+   "id": "fish_and_chips",
+   "en": "fish and chips",
+   "zh": "炸魚薯條",
+   "aliases": [
+    "炸魚薯條"
+   ]
+  },
+  {
+   "id": "foie_gras",
+   "en": "foie gras",
+   "zh": "鵝肝",
+   "aliases": [
+    "鵝肝"
+   ]
+  },
+  {
+   "id": "french_fries",
+   "en": "french fries",
+   "zh": "薯條",
+   "aliases": [
+    "薯條"
+   ]
+  },
+  {
+   "id": "french_onion_soup",
+   "en": "french onion soup",
+   "zh": "法式洋蔥湯",
+   "aliases": [
+    "法式洋蔥湯",
+    "洋蔥湯"
+   ]
+  },
+  {
+   "id": "french_toast",
+   "en": "french toast",
+   "zh": "法式吐司",
+   "aliases": [
+    "法式吐司",
+    "法國吐司"
+   ]
+  },
+  {
+   "id": "fried_calamari",
+   "en": "fried calamari",
+   "zh": "炸花枝圈",
+   "aliases": [
+    "炸花枝圈",
+    "炸魷魚圈"
+   ]
+  },
+  {
+   "id": "fried_rice",
+   "en": "fried rice",
+   "zh": "炒飯",
+   "aliases": [
+    "炒飯"
+   ]
+  },
+  {
+   "id": "frozen_yogurt",
+   "en": "frozen yogurt",
+   "zh": "優格冰淇淋",
+   "aliases": [
+    "優格冰淇淋",
+    "霜凍優格"
+   ]
+  },
+  {
+   "id": "garlic_bread",
+   "en": "garlic bread",
+   "zh": "蒜香麵包",
+   "aliases": [
+    "蒜香麵包",
+    "蒜味麵包"
+   ]
+  },
+  {
+   "id": "gnocchi",
+   "en": "gnocchi",
+   "zh": "義式麵疙瘩",
+   "aliases": [
+    "義式麵疙瘩",
+    "麵疙瘩"
+   ]
+  },
+  {
+   "id": "greek_salad",
+   "en": "greek salad",
+   "zh": "希臘沙拉",
+   "aliases": [
+    "希臘沙拉"
+   ]
+  },
+  {
+   "id": "grilled_cheese_sandwich",
+   "en": "grilled cheese sandwich",
+   "zh": "烤起司三明治",
+   "aliases": [
+    "烤起司三明治"
+   ]
+  },
+  {
+   "id": "grilled_salmon",
+   "en": "grilled salmon",
+   "zh": "烤鮭魚",
+   "aliases": [
+    "烤鮭魚"
+   ]
+  },
+  {
+   "id": "guacamole",
+   "en": "guacamole",
+   "zh": "酪梨醬",
+   "aliases": [
+    "酪梨醬"
+   ]
+  },
+  {
+   "id": "gyoza",
+   "en": "gyoza",
+   "zh": "煎餃",
+   "aliases": [
+    "煎餃",
+    "日式煎餃"
+   ]
+  },
+  {
+   "id": "hamburger",
+   "en": "hamburger",
+   "zh": "漢堡",
+   "aliases": [
+    "漢堡"
+   ]
+  },
+  {
+   "id": "hot_and_sour_soup",
+   "en": "hot and sour soup",
+   "zh": "酸辣湯",
+   "aliases": [
+    "酸辣湯"
+   ]
+  },
+  {
+   "id": "hot_dog",
+   "en": "hot dog",
+   "zh": "熱狗",
+   "aliases": [
+    "熱狗",
+    "熱狗堡"
+   ]
+  },
+  {
+   "id": "huevos_rancheros",
+   "en": "huevos rancheros",
+   "zh": "墨西哥農夫蛋",
+   "aliases": [
+    "墨西哥農夫蛋"
+   ]
+  },
+  {
+   "id": "hummus",
+   "en": "hummus",
+   "zh": "鷹嘴豆泥",
+   "aliases": [
+    "鷹嘴豆泥"
+   ]
+  },
+  {
+   "id": "ice_cream",
+   "en": "ice cream",
+   "zh": "冰淇淋",
+   "aliases": [
+    "冰淇淋"
+   ]
+  },
+  {
+   "id": "lasagna",
+   "en": "lasagna",
+   "zh": "千層麵",
+   "aliases": [
+    "千層麵"
+   ]
+  },
+  {
+   "id": "lobster_bisque",
+   "en": "lobster bisque",
+   "zh": "龍蝦濃湯",
+   "aliases": [
+    "龍蝦濃湯"
+   ]
+  },
+  {
+   "id": "lobster_roll_sandwich",
+   "en": "lobster roll sandwich",
+   "zh": "龍蝦堡",
+   "aliases": [
+    "龍蝦堡",
+    "龍蝦捲"
+   ]
+  },
+  {
+   "id": "macaroni_and_cheese",
+   "en": "macaroni and cheese",
+   "zh": "起司通心粉",
+   "aliases": [
+    "起司通心粉",
+    "焗烤通心粉"
+   ]
+  },
+  {
+   "id": "macarons",
+   "en": "macarons",
+   "zh": "馬卡龍",
+   "aliases": [
+    "馬卡龍"
+   ]
+  },
+  {
+   "id": "miso_soup",
+   "en": "miso soup",
+   "zh": "味噌湯",
+   "aliases": [
+    "味噌湯"
+   ]
+  },
+  {
+   "id": "mussels",
+   "en": "mussels",
+   "zh": "淡菜",
+   "aliases": [
+    "淡菜",
+    "貽貝"
+   ]
+  },
+  {
+   "id": "nachos",
+   "en": "nachos",
+   "zh": "墨西哥玉米片",
+   "aliases": [
+    "墨西哥玉米片",
+    "玉米脆片"
+   ]
+  },
+  {
+   "id": "omelette",
+   "en": "omelette",
+   "zh": "歐姆蛋",
+   "aliases": [
+    "歐姆蛋",
+    "蛋捲"
+   ]
+  },
+  {
+   "id": "onion_rings",
+   "en": "onion rings",
+   "zh": "洋蔥圈",
+   "aliases": [
+    "洋蔥圈"
+   ]
+  },
+  {
+   "id": "oysters",
+   "en": "oysters",
+   "zh": "生蠔",
+   "aliases": [
+    "生蠔",
+    "牡蠣"
+   ]
+  },
+  {
+   "id": "pad_thai",
+   "en": "pad thai",
+   "zh": "泰式炒河粉",
+   "aliases": [
+    "泰式炒河粉"
+   ]
+  },
+  {
+   "id": "paella",
+   "en": "paella",
+   "zh": "西班牙海鮮燉飯",
+   "aliases": [
+    "西班牙海鮮燉飯",
+    "西班牙燉飯"
+   ]
+  },
+  {
+   "id": "pancakes",
+   "en": "pancakes",
+   "zh": "美式鬆餅",
+   "aliases": [
+    "美式鬆餅",
+    "煎餅"
+   ]
+  },
+  {
+   "id": "panna_cotta",
+   "en": "panna cotta",
+   "zh": "義式奶酪",
+   "aliases": [
+    "義式奶酪"
+   ]
+  },
+  {
+   "id": "peking_duck",
+   "en": "peking duck",
+   "zh": "北京烤鴨",
+   "aliases": [
+    "北京烤鴨",
+    "烤鴨"
+   ]
+  },
+  {
+   "id": "pho",
+   "en": "pho",
+   "zh": "越南河粉",
+   "aliases": [
+    "越南河粉"
+   ]
+  },
+  {
+   "id": "pizza",
+   "en": "pizza",
+   "zh": "披薩",
+   "aliases": [
+    "披薩",
+    "比薩"
+   ]
+  },
+  {
+   "id": "pork_chop",
+   "en": "pork chop",
+   "zh": "豬排",
+   "aliases": [
+    "豬排",
+    "煎豬排"
+   ]
+  },
+  {
+   "id": "poutine",
+   "en": "poutine",
+   "zh": "肉汁起司薯條",
+   "aliases": [
+    "肉汁起司薯條"
+   ]
+  },
+  {
+   "id": "prime_rib",
+   "en": "prime rib",
+   "zh": "烤牛肋排",
+   "aliases": [
+    "烤牛肋排",
+    "肋眼烤牛肉"
+   ]
+  },
+  {
+   "id": "pulled_pork_sandwich",
+   "en": "pulled pork sandwich",
+   "zh": "手撕豬肉三明治",
+   "aliases": [
+    "手撕豬肉三明治",
+    "手撕豬肉堡"
+   ]
+  },
+  {
+   "id": "ramen",
+   "en": "ramen",
+   "zh": "拉麵",
+   "aliases": [
+    "拉麵"
+   ]
+  },
+  {
+   "id": "ravioli",
+   "en": "ravioli",
+   "zh": "義大利餃",
+   "aliases": [
+    "義大利餃"
+   ]
+  },
+  {
+   "id": "red_velvet_cake",
+   "en": "red velvet cake",
+   "zh": "紅絲絨蛋糕",
+   "aliases": [
+    "紅絲絨蛋糕"
+   ]
+  },
+  {
+   "id": "risotto",
+   "en": "risotto",
+   "zh": "義式燉飯",
+   "aliases": [
+    "義式燉飯"
+   ]
+  },
+  {
+   "id": "samosa",
+   "en": "samosa",
+   "zh": "印度咖哩角",
+   "aliases": [
+    "印度咖哩角",
+    "咖哩角"
+   ]
+  },
+  {
+   "id": "sashimi",
+   "en": "sashimi",
+   "zh": "生魚片",
+   "aliases": [
+    "生魚片"
+   ]
+  },
+  {
+   "id": "scallops",
+   "en": "scallops",
+   "zh": "干貝",
+   "aliases": [
+    "干貝",
+    "扇貝"
+   ]
+  },
+  {
+   "id": "seaweed_salad",
+   "en": "seaweed salad",
+   "zh": "海藻沙拉",
+   "aliases": [
+    "海藻沙拉",
+    "海帶沙拉"
+   ]
+  },
+  {
+   "id": "shrimp_and_grits",
+   "en": "shrimp and grits",
+   "zh": "鮮蝦玉米粥",
+   "aliases": [
+    "鮮蝦玉米粥"
+   ]
+  },
+  {
+   "id": "spaghetti_bolognese",
+   "en": "spaghetti bolognese",
+   "zh": "波隆那肉醬麵",
+   "aliases": [
+    "波隆那肉醬麵",
+    "肉醬義大利麵"
+   ]
+  },
+  {
+   "id": "spaghetti_carbonara",
+   "en": "spaghetti carbonara",
+   "zh": "培根蛋黃麵",
+   "aliases": [
+    "培根蛋黃麵",
+    "卡波納拉義大利麵"
+   ]
+  },
+  {
+   "id": "spring_rolls",
+   "en": "spring rolls",
+   "zh": "春捲",
+   "aliases": [
+    "春捲"
+   ]
+  },
+  {
+   "id": "steak",
+   "en": "steak",
+   "zh": "牛排",
+   "aliases": [
+    "牛排"
+   ]
+  },
+  {
+   "id": "strawberry_shortcake",
+   "en": "strawberry shortcake",
+   "zh": "草莓奶油蛋糕",
+   "aliases": [
+    "草莓奶油蛋糕",
+    "草莓蛋糕"
+   ]
+  },
+  {
+   "id": "sushi",
+   "en": "sushi",
+   "zh": "壽司",
+   "aliases": [
+    "壽司"
+   ]
+  },
+  {
+   "id": "tacos",
+   "en": "tacos",
+   "zh": "墨西哥夾餅",
+   "aliases": [
+    "墨西哥夾餅",
+    "塔可"
+   ]
+  },
+  {
+   "id": "takoyaki",
+   "en": "takoyaki",
+   "zh": "章魚燒",
+   "aliases": [
+    "章魚燒"
+   ]
+  },
+  {
+   "id": "tiramisu",
+   "en": "tiramisu",
+   "zh": "提拉米蘇",
+   "aliases": [
+    "提拉米蘇"
+   ]
+  },
+  {
+   "id": "tuna_tartare",
+   "en": "tuna tartare",
+   "zh": "韃靼鮪魚",
+   "aliases": [
+    "韃靼鮪魚",
+    "鮪魚塔塔"
+   ]
+  },
+  {
+   "id": "waffles",
+   "en": "waffles",
+   "zh": "格子鬆餅",
+   "aliases": [
+    "格子鬆餅",
+    "鬆餅",
+    "比利時鬆餅"
+   ]
+  }
+ ],
+ "files": {
+  "class_text": {
+   "file": "class_text.f32.bin",
+   "dtype": "float32",
+   "shape": [
+    101,
+    512
+   ]
+  },
+  "class_img": {
+   "file": "class_img.f32.bin",
+   "dtype": "float32",
+   "shape": [
+    101,
+    512
+   ]
+  },
+  "recipe_text": {
+   "file": "recipe_text.i8.bin",
+   "dtype": "int8",
+   "shape": [
+    3121,
+    512
+   ]
+  },
+  "recipe_scale": {
+   "file": "recipe_scale.f32.bin",
+   "dtype": "float32",
+   "shape": [
+    3121
+   ]
+  }
+ },
+ "recipes": {
+  "count": 3121,
+  "has_vectors": true,
+  "has_steps": false
+ }
+}

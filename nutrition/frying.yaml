@@ -1,0 +1,29 @@
+# 油炸用油的處理(油炸用油行 = 名稱是油脂、且寫了 for frying / deep fry 等字樣)
+#
+# 問題:食譜常寫 "oil for deep frying"(沒有用量),或寫整鍋油的量("2 c. oil for frying"),
+#       都無法直接算出實際吃進去的油。
+#
+# 方法(吸油量估算):以 USDA SR Legacy 中「炸好的成品」為參考,假設炸好後
+#   脂肪 / (蛋白質 + 碳水化合物) 的比值與參考成品相同(蛋白質與碳水在油炸中不增減)。
+#   吸油量 = max(0, 參考成品比值 × 食譜(蛋白質 + 碳水) − 食譜原有脂肪)
+#   吸入的油以 fdc_overrides.yaml 中 "oil" 對應的油品計算熱量,並加進成品總重。
+#   限制:油炸的失水沒有扣除(與其他料理一致),每 100 g 熱量可能偏低;報告需註明。
+#
+# deep_fry:油炸類菜色 → 參考成品(SR Legacy 完整描述)。只有食譜中出現油炸用油行時才套用。
+# deep_fry_without_reference:確定是油炸、但 SR Legacy 沒有合適參考成品的類別 →
+#   油炸用油行視為無法換算(食譜不收錄),避免低估。
+# 其他類別的油炸用油行(例如鬆餅、法式吐司的「抹鍋用油」)視為少量、略過。
+
+deep_fry:
+  french_fries: "Fast foods, potato, french fried in vegetable oil"
+  donuts: "Doughnuts, cake-type, plain (includes unsugared, old-fashioned)"
+  beignets: "Doughnuts, yeast-leavened, glazed, enriched (includes honey buns)"
+  onion_rings: "Fast foods, onion rings, breaded and fried"
+  chicken_wings: "Chicken, broilers or fryers, wing, meat and skin, cooked, fried, flour"
+  fish_and_chips: "Restaurant, family style, fish fillet, battered or breaded, fried"
+  fried_calamari: "Mollusks, squid, mixed species, cooked, fried"
+  falafel: "Falafel, home-prepared"
+  spring_rolls: "Restaurant, Chinese, egg rolls, assorted"
+  crab_cakes: "Crustaceans, crab, blue, crab cakes, home recipe"
+
+deep_fry_without_reference: [churros, samosa, takoyaki]

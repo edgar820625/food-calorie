@@ -1,0 +1,7 @@
+# 只忽略根目錄的 data/;docs/data/ 是網站要發布的檔案,必須進版控
+/data/
+*.db
+__pycache__/
+.venv/
+runs/
+results/

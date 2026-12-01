@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>core.js 測試</title>
+  <style>
+    :root { --bg: #fff; --text: #222; --ok: #1a7f37; --bad: #c62828; color-scheme: light; }
+    @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #1b1816; --text: #eee; --ok: #6fd08c; --bad: #ff8a80; color-scheme: dark; } }
+    :root[data-theme="dark"] { --bg: #1b1816; --text: #eee; --ok: #6fd08c; --bad: #ff8a80; color-scheme: dark; }
+    body { background: var(--bg); color: var(--text); font: 14px/1.5 system-ui, sans-serif; padding: 16px; }
+    .ok { color: var(--ok); } .bad { color: var(--bad); font-weight: 600; }
+  </style>
+</head>
+<body>
+  <h1>core.js 單元測試</h1>
+  <p id="summary">執行中…</p>
+  <ul id="out"></ul>
+  <script type="module">
+    import * as c from "./js/core.js";
+    const out = document.getElementById("out");
+    let pass = 0, fail = 0;
+    const close = (a, b, eps = 1e-5) => Math.abs(a - b) <= eps;
+    function test(name, fn) {
+      const li = document.createElement("li");
+      try { fn(); li.textContent = `✓ ${name}`; li.className = "ok"; pass++; }
+      catch (e) { li.textContent = `✗ ${name}: ${e.message}`; li.className = "bad"; fail++; }
+      out.append(li);
+    }
+    const assert = (cond, msg = "assertion failed") => { if (!cond) throw new Error(msg); };
+
+    test("fuseQuery 先各自正規化", () => {
+      const q = c.fuseQuery([10, 0], [0, 1], 0.5);
+      assert(close(q[0], Math.SQRT1_2) && close(q[1], Math.SQRT1_2), `got ${q}`);
+    });
+    test("fuseQuery 單一模態", () => {
+      const q = c.fuseQuery([3, 4], null, 0.6);
+      assert(close(q[0], 0.6) && close(q[1], 0.8));
+      let threw = false; try { c.fuseQuery(null, null, 0.6); } catch { threw = true; }
+      assert(threw, "should throw");
+    });
+    test("scoreItems 為線性混合", () => {
+      // 與 tests/test_index.py 相同的玩具資料:text=e0,e1,e2;img=e1,e2,e3
+      const T = new Float32Array(12), I = new Float32Array(12);
+      for (let r = 0; r < 3; r++) { T[r * 4 + r] = 1; I[r * 4 + r + 1] = 1; }
+      const q = c.l2normalize([1, 1, 0, 0]);
+      const s = c.scoreItems(q, T, I, 0.25, 3);
+      assert(close(s[0], 0.75 * q[0] + 0.25 * q[1]), `got ${s[0]}`);
+      assert(c.topk(c.scoreItems(Float32Array.of(0, 1, 0, 0), T, I, 0, 3), 1)[0].index === 1);
+      assert(c.topk(c.scoreItems(Float32Array.of(0, 1, 0, 0), T, I, 1, 3), 1)[0].index === 0);
+    });
+    test("scoreRecipes = w·原型 + (1−w)·食譜文字", () => {
+      // 2 類(原型 e0、e1),3 道食譜:文字 e2、e2、e0;類別 0、1、1
+      const P = Float32Array.of(1, 0, 0, 0, 1, 0);
+      const R = Float32Array.of(0, 0, 1, 0, 0, 1, 1, 0, 0);
+      const q = c.l2normalize([1, 0, 1]);
+      const s = c.scoreRecipes(q, R, P, [0, 1, 1], 0.25);
+      assert(close(s[0], 0.25 * q[0] + 0.75 * q[2]), `s0=${s[0]}`);
+      assert(close(s[1], 0.25 * 0 + 0.75 * q[2]), `s1=${s[1]}`);
+      assert(close(s[2], 0 + 0.75 * q[0]), `s2=${s[2]}`);
+      assert(c.topk(s, 1)[0].index === 0);
+    });
+    test("softmax 加總為 1 且保序", () => {
+      const p = c.softmax([0.3, 0.2, 0.1]);
+      assert(close(p.reduce((a, b) => a + b, 0), 1) && p[0] > p[1] && p[1] > p[2]);
+    });
+    test("dequantizeRows", () => {
+      const x = c.dequantizeRows(Int8Array.of(127, -64, 10, 0), Float32Array.of(0.01, 0.5), 2);
+      assert(close(x[0], 1.27) && close(x[1], -0.64) && close(x[2], 5) && x[3] === 0, `got ${x}`);
+    });
+    test("translateZh 長別名優先", () => {
+      const t = c.buildAliasTable([
+        { en: "waffles", aliases: ["格子鬆餅", "鬆餅"] },
+        { en: "pancakes", aliases: ["美式鬆餅"] },
+        { en: "fried rice", aliases: ["炒飯"] },
+      ]);
+      assert(c.translateZh("格子鬆餅", t) === "waffles");
+      assert(c.translateZh("美式鬆餅", t) === "pancakes");
+      assert(c.translateZh("一盤炒飯", t) === "一盤 fried rice");
+      assert(c.hasCJK("一盤 fried rice") && !c.hasCJK("fried rice"));
+    });
+    test("aggregateTopk 加權平均與範圍(同 Python 測試)", () => {
+      const e = c.aggregateTopk([{ kcal: 100 }, { kcal: 200 }, { kcal: 400 }], [0.5, 0.25, 0.25]);
+      assert(close(e.mean.kcal, 200) && e.kcalMin === 100 && e.kcalMax === 400);
+      assert(close(c.aggregateTopk([{ kcal: 100 }, { kcal: 300 }], [0, 0]).mean.kcal, 200));
+    });
+    test("intakeKcal", () => {
+      assert(close(c.intakeKcal(250, 300), 750));
+    });
+    test("portionOptions", () => {
+      assert(!c.portionOptions(800, null).some(([l]) => l === "1 人份"));
+      const o = Object.fromEntries(c.portionOptions(800, 4));
+      assert(o["1 人份"] === 200 && o["整份食譜"] === 800);
+      assert(JSON.stringify(c.portionOptions().map(([, g]) => g)) === "[100,200,300]");
+    });
+
+    document.getElementById("summary").textContent = `${pass} 通過,${fail} 失敗`;
+    document.getElementById("summary").className = fail ? "bad" : "ok";
+  </script>
+</body>
+</html>

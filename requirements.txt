@@ -1,0 +1,12 @@
+torch>=2.2
+torchvision>=0.17
+open_clip_torch>=2.24
+faiss-cpu>=1.8
+numpy>=1.26
+pillow>=10.0
+pyyaml>=6.0
+scikit-learn>=1.4
+timm>=0.9  # MobileCLIP 需要
+tqdm>=4.66
+gradio>=4.30
+pytest>=8.0

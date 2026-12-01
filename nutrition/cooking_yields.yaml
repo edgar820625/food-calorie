@@ -1,0 +1,76 @@
+# 烹煮重量係數 = 熟重 / 生重(每筆都必須有 source,沒有出處的數值程式會拒絕載入)
+#
+# keyword:食材名稱「結尾」比對,可加複數 s/es("long grain rice" 會套用 rice,"rice vinegar" 不會)。
+#          可以是字串或清單。
+# absorbs_water: true 用於米、麵等吸水型食材。食譜已把水列為食材時,水的重量已算進成品總重,
+#          此時不套用,避免重複計算;食譜沒列水(例如「麵煮熟瀝乾」)才套用。
+# fat_change_pct:每 100 g 生重的脂肪變化(公克,負值 = 流失)。程式以 9 kcal/g 扣除熱量,
+#          前提是滴出的油被倒掉(報告需註明)。
+#
+# 來源 A:USDA National Nutrient Database for Standard Reference, Legacy (SR Legacy, 2018-04)。
+#   吸水型食材水煮時只吸水、熱量不變,所以 熟重/生重 = 生的 kcal/100 g ÷ 熟的 kcal/100 g。
+#   由 `python -m training.derive_yields` 計算,並以碳水化合物比值交叉檢查(差異 < 3%)。
+# 來源 B:Showell B.A. et al., "USDA Table of Cooking Yields for Meat and Poultry",
+#   Nutrient Data Laboratory, ARS, USDA, December 2012。Yield (%) = 100 × 熟重(熱) / 生重。
+#   頁碼為 PDF 頁碼;NDB 為表中的 NDB 編號。
+
+rules:
+  # ---------- 吸水型(來源 A) ----------
+  - keyword: [rice, white rice, long grain rice, instant rice]
+    factor: 2.81
+    absorbs_water: true
+    source: "SR Legacy 2018-04: fdc 168877 (raw, 365 kcal) / fdc 168878 (cooked, 130 kcal); carb ratio 2.84"
+  - keyword: brown rice
+    factor: 2.98
+    absorbs_water: true
+    source: "SR Legacy 2018-04: fdc 169703 (raw, 367 kcal) / fdc 169704 (cooked, 123 kcal); carb ratio 2.98"
+  - keyword: [pasta, spaghetti, macaroni, elbow macaroni, lasagna noodles, linguine, fettuccine, penne, vermicelli]
+    factor: 2.35
+    absorbs_water: true
+    source: "SR Legacy 2018-04: fdc 169736 Pasta, dry, enriched (371 kcal) / fdc 169737 cooked (158 kcal); carb ratio 2.42"
+  - keyword: [noodles, egg noodles]
+    factor: 2.78
+    absorbs_water: true
+    source: "SR Legacy 2018-04: fdc 169731 Noodles, egg, dry (384 kcal) / fdc 168919 cooked (138 kcal); carb ratio 2.83"
+  - keyword: rice noodles
+    factor: 3.37
+    absorbs_water: true
+    source: "SR Legacy 2018-04: fdc 169742 Rice noodles, dry (364 kcal) / fdc 168914 cooked (108 kcal); carb ratio 3.34"
+  - keyword: [soba, soba noodles]
+    factor: 3.39
+    absorbs_water: true
+    source: "SR Legacy 2018-04: fdc 168906 soba, dry (336 kcal) / fdc 168907 cooked (99 kcal); carb ratio 3.48"
+  - keyword: lentils
+    factor: 3.03
+    absorbs_water: true
+    source: "SR Legacy 2018-04: fdc 172420 Lentils, raw (352 kcal) / fdc 172421 cooked, boiled (116 kcal); carb ratio 3.15"
+
+  # ---------- 肉類(來源 B) ----------
+  - keyword: [ground beef, hamburger, ground chuck, lean ground beef]
+    factor: 0.67
+    fat_change_pct: -5.3
+    source: "USDA Cooking Yields 2012, p.32, NDB 23575 Beef, ground, medium fat (12%-22%), crumbles, fried in pan: 67%, fat -5.3%"
+  - keyword: ground pork
+    factor: 0.67
+    fat_change_pct: -1.8
+    source: "USDA Cooking Yields 2012, p.44, NDB 10975 Pork, ground, crumbles, medium fat (10%-27%), pan-browned: 67%, fat -1.8%"
+  - keyword: bacon
+    factor: 0.31
+    fat_change_pct: -33.8
+    source: "USDA Cooking Yields 2012, p.39, NDB 10862 Pork, cured, bacon, fried in pan: 31%, fat -33.8%"
+  - keyword: [chicken breast, chicken]
+    factor: 0.72
+    source: "USDA Cooking Yields 2012, p.37, NDB 5060 Chicken, broiler-fryer, breast, baked or roasted: 72% (1975 data, no fat change given). 'chicken' alone assumed to be breast"
+  - keyword: chicken thigh
+    factor: 0.69
+    source: "USDA Cooking Yields 2012, p.38, NDB 5094 Chicken, broiler-fryer, thigh, baked or roasted: 69% (1975 data)"
+  - keyword: [pork chop, pork loin chop]
+    factor: 0.77
+    fat_change_pct: -0.9
+    source: "USDA Cooking Yields 2012, p.43, NDB 10186 Pork, fresh, loin, top loin (chops), boneless, lean and fat, pan-fried: 77%, fat -0.9%"
+  - keyword: [steak, sirloin steak, round steak, sirloin]
+    factor: 0.78
+    source: "USDA Cooking Yields 2012, p.32, Beef, retail all cuts, all temps, broiled or grilled: 78% (generic group, no fat change given)"
+  - keyword: [stew meat, beef stew meat, chuck roast, pot roast, beef roast]
+    factor: 0.67
+    source: "USDA Cooking Yields 2012, p.33, Beef, retail cuts, all, boneless, braised: 67% (generic group, no fat change given)"
